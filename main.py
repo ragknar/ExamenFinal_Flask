@@ -2,45 +2,81 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-@app.route('/')
+VALOR_TARRO = 9000
+
+USUARIOS_REGISTRADOS = {
+    "juan": {"contrasena": "admin", "rol": "Administrador"},
+    "pepe": {"contrasena": "user", "rol": "Usuario"}
+}
+
+
+def calcular_compra(nombre: str, edad: int, cantidad: int) -> dict:
+    """Calcula el total sin descuento, el descuento aplicable según edad y el total a pagar."""
+    total_sin_descuento = cantidad * VALOR_TARRO
+
+    if 18 <= edad <= 30:
+        porcentaje_descuento = 0.15
+    elif edad > 30:
+        porcentaje_descuento = 0.25
+    else:
+        porcentaje_descuento = 0.0
+
+    descuento = total_sin_descuento * porcentaje_descuento
+    total_a_pagar = total_sin_descuento - descuento
+
+    return {
+        "nombre": nombre,
+        "total_sin_descuento": total_sin_descuento,
+        "descuento": descuento,
+        "total_a_pagar": total_a_pagar
+    }
+
+
+def verificar_credenciales(nombre: str, contrasena: str) -> str:
+    """Verifica el usuario y contraseña ingresados contra los usuarios registrados."""
+    usuario = USUARIOS_REGISTRADOS.get(nombre)
+    if usuario and usuario["contrasena"] == contrasena:
+        return f"Bienvenido {usuario['rol']} {nombre}"
+    return "Usuario o contraseña incorrectos"
+
+
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
-@app.route('/ejercicio1', methods=['GET', 'POST'])
+
+@app.route("/ejercicio1", methods=["GET", "POST"])
 def ejercicio1():
-    promedio = None
-    estado = None
-    if request.method == 'POST':
+    resultado = None
+    error = None
+
+    if request.method == "POST":
         try:
-            nota1 = float(request.form['nota1'])
-            nota2 = float(request.form['nota2'])
-            nota3 = float(request.form['nota3'])
-            asistencia = float(request.form['asistencia'])
-            
-            promedio = (nota1 + nota2 + nota3) / 3
-            # Se aprueba si el promedio es mayor o igual a 40 Y la asistencia es mayor o igual a 75%
-            if promedio >= 40 and asistencia >= 75:
-                estado = "APROBADO"
+            nombre = request.form.get("nombre", "").strip()
+            edad = int(request.form.get("edad", 0))
+            cantidad = int(request.form.get("cantidad", 0))
+
+            if not nombre or edad < 0 or cantidad <= 0:
+                error = "Por favor, ingresa valores válidos."
             else:
-                estado = "REPROBADO"
+                resultado = calcular_compra(nombre, edad, cantidad)
         except ValueError:
-            estado = "Error en los datos"
-    return render_template('ejercicio1.html', promedio=promedio, estado=estado)
+            error = "Error: la edad y la cantidad deben ser números enteros."
 
-@app.route('/ejercicio2', methods=['GET', 'POST'])
+    return render_template("ejercicio1.html", resultado=resultado, error=error)
+
+
+@app.route("/ejercicio2", methods=["GET", "POST"])
 def ejercicio2():
-    mayor_nombre = None
-    cantidad = None
-    if request.method == 'POST':
-        nombres = [
-            request.form['nombre1'],
-            request.form['nombre2'],
-            request.form['nombre3']
-        ]
-        # Encontrar el nombre con más caracteres
-        mayor_nombre = max(nombres, key=len)
-        cantidad = len(mayor_nombre)
-    return render_template('ejercicio2.html', mayor_nombre=mayor_nombre, cantidad=cantidad)
+    mensaje = None
 
-if __name__ == '__main__':
+    if request.method == "POST":
+        nombre = request.form.get("nombre", "").strip()
+        contrasena = request.form.get("contrasena", "")
+        mensaje = verificar_credenciales(nombre, contrasena)
+
+    return render_template("ejercicio2.html", mensaje=mensaje)
+
+
+if __name__ == "__main__":
     app.run(debug=True)

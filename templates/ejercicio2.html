@@ -2,34 +2,32 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Ejercicio 2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 2 - Inicio de sesión</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <form method="POST">
+    <div class="form-container">
+        <h1>Inicio de sesión</h1>
+        <form method="POST" action="{{ url_for('ejercicio2') }}">
             <div class="form-group">
-                <label style="text-align: center;" for="nombre1">Nombre 1:</label>
-                <input type="text" id="nombre1" name="nombre1" required>
-            </div>
-            <div class="form-group">
-                <label style="text-align: center;" for="nombre2">Nombre 2:</label>
-                <input type="text" id="nombre2" name="nombre2" required>
+                <label for="nombre">Ingresa tu nombre</label>
+                <input type="text" id="nombre" name="nombre" value="{{ request.form.get('nombre', '') }}" required>
             </div>
             <div class="form-group">
-                <label style="text-align: center;" for="nombre3">Nombre 3:</label>
-                <input type="text" id="nombre3" name="nombre3" required>
+                <label for="contrasena">Ingresa tu contraseña</label>
+                <input type="password" id="contrasena" name="contrasena" required>
             </div>
-            <div style="text-align: center;">
-                <button type="submit" class="submit-btn">Enviar</button>
-            </div>
+            <button type="submit" class="btn-submit">Verificar</button>
         </form>
-        {% if mayor_nombre %}
-        <div class="result" style="text-align: center;">
-            <p>El nombre con mayor cantidad de caracteres es : {{ mayor_nombre }}</p>
-            <p>El nombre tiene : {{ cantidad }} caracteres</p>
+
+        {% if mensaje %}
+        <div class="resultado">
+            <p>{{ mensaje }}</p>
         </div>
         {% endif %}
+
+        <a href="{{ url_for('index') }}" class="volver-link">&larr; Volver al menú principal</a>
     </div>
 </body>
 </html>
